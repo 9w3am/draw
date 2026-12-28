@@ -6,6 +6,7 @@
   const who = p => Data.plainName(p.c), work = p => Data.plain(p.c.w || ''), fname = (p, k = '') => `${(who(p) || '그림').replace(/[\\/:*?"<>|]/g, '')}_${k}${stamp(p.when)}.png`;
   /* 앱 안 브라우저처럼 내려받기가 막힌 곳에서는 길게 눌러 저장하게 보여 준다 */
   function save(blob, name) {
+    if (window.NATIVE) { const f = new FileReader(); f.onload = () => NATIVE({ t: 'save', name, type: blob.type || 'image/png', data: f.result.split(',')[1] }).then(r => toast(r.ok ? (blob.type === 'application/zip' ? '다운로드 폴더에 저장했어요' : '갤러리에 저장했어요') : '저장하지 못했어요')); f.readAsDataURL(blob); return; }
     if (IN_APP || !('download' in HTMLAnchorElement.prototype)) { const f = new FileReader(); f.onload = () => { const d = h('dialog.sure', { onclose: () => d.remove() }, h('p', {}, '그림을 길게 눌러 저장해 주세요'), h('img.hold', { src: f.result, alt: '' }), h('div.row', {}, h('button.btn.main', { type: 'button', onclick: () => d.close() }, '닫기'))); document.body.append(d); d.showModal(); }; f.readAsDataURL(blob); return; }
     const u = URL.createObjectURL(blob), a = h('a', { href: u, download: name, style: 'display:none' }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 20000);
   }

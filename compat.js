@@ -8,4 +8,6 @@
   /* 옆모습, 화면 크기 */
   var de = document.documentElement; if (window.matchMedia && matchMedia('(pointer:coarse)').matches) de.classList.add('touch');
   window.BIG_MEMORY = !(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || '')) || (navigator.deviceMemory && navigator.deviceMemory <= 4));
+  /* 안드로이드 앱 안에서는 저장과 붙여 넣기를 앱이 대신 한다 */
+  if (window.GeuryeoApp) { var A = window.GeuryeoApp, wait = {}, no = 0; A.onmessage = function (e) { var r = JSON.parse(e.data), f = wait[r.id]; delete wait[r.id]; if (f) f(r); }; window.NATIVE = function (o) { return new Promise(function (ok) { o.id = ++no; wait[o.id] = ok; A.postMessage(JSON.stringify(o)); }); }; }
 })();

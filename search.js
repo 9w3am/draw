@@ -46,14 +46,14 @@
     /* ---- 구글 ---- 누른 그림은 확장 프로그램이 알려 준다 */
     let frame = null, linked = false;
     function google() {
-      const wait = h('p.gwait', {}, '구글을 여는 중이에요'), need = h('div.need', { hidden: true }, h('span', {}, document.documentElement.classList.contains('touch') ? '그림을 길게 눌러 복사한 다음 붙여 넣기를 누르세요.' : '그림에서 마우스 오른쪽 단추를 눌러 ‘이미지 복사’를 고른 다음, 붙여 넣기를 누르세요.'), h('button.btn.main.sideb', { type: 'button', onclick: async () => { await api.paste(); drawFoot(); } }, '붙여 넣기'), !document.documentElement.classList.contains('touch') && h('span.sp'), /^(file:|http:)$/.test(location.protocol) && !document.documentElement.classList.contains('touch') && h('button.link', { type: 'button', onclick: e => { const o = need.querySelector('ol'); o.hidden = !o.hidden; e.target.textContent = o.hidden ? '누르기만 해도 들어가게 하기' : '접기'; } }, '누르기만 해도 들어가게 하기'), h('ol', { hidden: true }, h('li', {}, '이 창을 닫고, 사이트 폴더에 있는 ‘그려 줘 열기’를 두 번 클릭해요.'), h('li', {}, '새로 열린 창에서는 구글 그림을 누르기만 하면 돼요. 설치할 것은 없어요.')));
+      const wait = h('p.gwait', {}, '구글을 여는 중이에요'), need = h('div.need', { hidden: true }, h('span', {}, document.documentElement.classList.contains('touch') ? '그림을 길게 눌러 복사한 다음 붙여 넣기를 누르세요.' : '그림에서 마우스 오른쪽 단추를 눌러 ‘이미지 복사’를 고른 다음, 붙여 넣기를 누르세요.'), h('button.btn.main.sideb', { type: 'button', onclick: async () => { await api.paste(); drawFoot(); } }, '붙여 넣기'), !document.documentElement.classList.contains('touch') && h('span.sp'), /^(file:|http:)$/.test(location.protocol) && !document.documentElement.classList.contains('touch') && h('button.link', { type: 'button', onclick: e => { const o = need.querySelector('ol'); o.hidden = !o.hidden; e.target.textContent = o.hidden ? '누르기만 해도 들어가게 하기' : '접기'; } }, '누르기만 해도 들어가게 하기'), h('ol', { hidden: true }, h('li', {}, '바탕 화면의 ‘그려 줘’ 아이콘으로 연 창에서만 돼요.'), h('li', {}, '그 창에서도 안 되면 엣지가 도우미를 끈 거예요. 확장 프로그램 관리 화면에서 ‘개발자 모드’를 켜고 창을 닫았다가 다시 여세요.')));
       frame = h('iframe', { title: '구글 그림 검색', src: 'https://www.google.com/search?' + new URLSearchParams({ igu: 1, hl: 'ko', gl: 'kr', safe: 'active', udm: 2, q }), onload: () => setTimeout(() => { wait.remove(); if (!linked) need.hidden = false; }, 1500) }); body.replaceChildren(h('div.sgoogle', {}, need, wait, frame)); drawFoot();
     }
     /* 구글 칸이 자판을 붙잡고 있으면 붙여 넣기가 안 먹는다. 마우스가 칸 밖에서 움직이면 되찾아 온다 */
     addEventListener('mousemove', () => { if (frame && document.activeElement === frame) { el.tabIndex = -1; el.focus({ preventScroll: true }); } });
     addEventListener('message', e => {
       if (!frame || e.source !== frame.contentWindow || !/^https:\/\/www\.google\.(com|co\.kr)$/.test(e.origin) || !e.data || e.data.geuryeo !== 1) return; linked = true; drawFoot(); const n = body.querySelector('.need'); if (n) n.hidden = true;
-      if (e.data.type === 'pick' && /^https?:/.test(e.data.src)) solo(e.data.src, /^(https?:|data:image\/)/.test(e.data.th) ? e.data.th : '', String(e.data.name || ''));
+      if (e.data.type === 'pick' && /^(https?:|data:image\/)/.test(e.data.src)) solo(e.data.src, /^(https?:|data:image\/)/.test(e.data.th) ? e.data.th : '', String(e.data.name || ''));
     });
     /* 그림만 화면 가득. 누르면 실제 크기 */
     function solo(src, th, name) {
