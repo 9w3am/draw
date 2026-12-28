@@ -130,6 +130,11 @@
     // 한국어 제목이 있는 작품이 있으면 그것만, 하나도 없을 때만 원래 제목을 보여 준다
     const all = [...works.values()].sort((a, b) => (a.w || a.o).length - (b.w || b.o).length), named = all.filter(w => w.w); return { chars: [...chars.values()], works: named.length ? named : all.map(w => Object.assign(w, { w: hangul.test(w.o) ? plain(w.o) : '한국어 제목 없음' })) };
   }
+  /* 다음(카카오) 웹 이미지 검색. 열쇠는 key.js에 넣는다 */
+  async function web(q, page = 1) {
+    if (page > 50) return []; const r = await fetch('https://dapi.kakao.com/v2/search/image?' + new URLSearchParams({ query: q, page, size: 40, sort: 'accuracy' }), { signal: AbortSignal.timeout(10000), headers: { Authorization: 'KakaoAK ' + window.KAKAO_KEY.trim() } });
+    if (r.status === 429) throw Error('limit'); if (!r.ok) throw Error('web'); const j = await r.json(); if (page > 1 && j.meta && j.meta.is_end && !j.documents.length) return []; return j.documents.filter(d => d.width > 150 && d.height > 150).map(d => ({ src: d.image_url.replace(/^http:/, 'https:'), th: d.thumbnail_url.replace(/^http:/, 'https:'), page: d.doc_url }));
+  }
   /* 치는 동안 보여 줄 이름 */
   function suggest(s) { const q = flat(s.trim().normalize('NFC')); if (!q || !hangul.test(q)) return []; const L = [...local(KO.c, q, 5).map(i => [plain(KO.c[i]), '캐릭터']), ...local(KO.a, q, 4).map(i => [plain(KO.a[i]), '작품']), ...local(KO.m, q, 4).map(i => [plain(KO.m[i]), '작품'])], seen = new Set(); return L.filter(x => x[0] && !seen.has(x[0]) && seen.add(x[0])).slice(0, 7); }
   async function cast(id, p) { const m = (await gql(Q.cast, { id, p }, true)).Media; return { w: koTitle(m), more: m.characters.pageInfo.hasNextPage, chars: okMedia(m) ? m.characters.nodes.map(c => toChar(c, m)).filter(Boolean) : [] }; }
@@ -147,17 +152,6 @@
   const whole = v => { if (v.blob || !v.buf) return v; const o = Object.assign({}, v, { blob: new Blob([v.buf], { type: 'image/png' }) }); delete o.buf; return o; };
   const album = { add: async v => { const o = await bytes(v); return tx('readwrite', s => s.add(o)); }, put: async v => { const o = await bytes(v); return tx('readwrite', s => s.put(o)); }, all: () => tx('readonly', s => s.getAll()).then(a => a.map(whole).filter(p => p.blob).reverse()), del: id => tx('readwrite', s => s.delete(id)) };
 
-  /* ---- 바로 넣을 수 있는 이미지 검색(공개 저작물): 오픈버스 + 위키미디어 공용 ---- */
-  const WORD = { 손: 'hand', 발: 'foot', 얼굴: 'face', 눈: 'eye', 포즈: 'pose', 자세: 'pose', 옷: 'clothes', 주름: 'fold', 머리: 'hair', 머리카락: 'hair', 고양이: 'cat', 강아지: 'dog', 개: 'dog', 말: 'horse', 새: 'bird', 날개: 'wing', 용: 'dragon', 검: 'sword', 칼: 'sword', 총: 'gun', 갑옷: 'armor', 교복: 'school uniform', 정장: 'suit', 한복: 'hanbok', 기모노: 'kimono', 드레스: 'dress', 신발: 'shoes', 모자: 'hat', 우산: 'umbrella', 꽃: 'flower', 장미: 'rose', 벚꽃: 'cherry blossom', 나무: 'tree', 숲: 'forest', 하늘: 'sky', 구름: 'cloud', 바다: 'sea', 산: 'mountain', 도시: 'city', 거리: 'street', 골목: 'alley', 방: 'room', 교실: 'classroom', 집: 'house', 성: 'castle', 밤: 'night', 노을: 'sunset', 비: 'rain', 눈사람: 'snowman', 불: 'fire', 물: 'water', 음식: 'food', 케이크: 'cake', 라면: 'ramen', 자동차: 'car', 기차: 'train', 뛰는: 'running', 앉은: 'sitting', 서있는: 'standing', 춤: 'dance', 사람: 'person', 여자: 'woman', 남자: 'man', 뒷모습: 'back view', 옆모습: 'profile', 근육: 'muscle', 안경: 'glasses', 의자: 'chair', 책: 'book', 악기: 'instrument', 기타: 'guitar', 피아노: 'piano' };
-  async function images(s, page = 1) {
-    const T = () => AbortSignal.timeout(12000); let en = s; if (hangul.test(s)) { const p = s.split(/\s+/).map(w => WORD[w] || WORD[w.replace(/(은|는|이|가|을|를|의)$/, '')]); en = p.every(Boolean) ? p.join(' ') : (await wiki(s).catch(() => []))[0] || p.filter(Boolean).join(' '); }
-    const cm = q => fetch('https://commons.wikimedia.org/w/api.php?' + new URLSearchParams({ action: 'query', generator: 'search', gsrnamespace: 6, gsrsearch: q + ' filetype:bitmap', gsrlimit: 20, gsroffset: (page - 1) * 20, prop: 'imageinfo', iiprop: 'url|mime', iiurlwidth: 900, format: 'json', origin: '*' }), { signal: T() }).then(r => r.json()).then(j => Object.values((j.query || {}).pages || {}).sort((a, b) => a.index - b.index).map(p => p.imageinfo && p.imageinfo[0]).filter(i => i && /jpe?g|png|webp|gif/.test(i.mime)).map(i => ({ src: i.thumburl || i.url, th: i.thumburl || i.url, page: i.descriptionurl })));
-    const ov = q => fetch('https://api.openverse.org/v1/images/?' + new URLSearchParams({ q, page_size: 20, page }), { signal: T() }).then(r => r.json()).then(j => (j.results || []).map(i => ({ src: i.url, th: i.thumbnail || i.url, page: i.foreign_landing_url })));
-    const got = await Promise.allSettled([en ? ov(en) : [], cm(s), en && en !== s ? cm(en) : []]), L = got.map(g => g.status === 'fulfilled' ? g.value : []), out = [], seenU = new Set();
-    if (got.every(g => g.status === 'rejected')) throw got[0].reason;
-    for (let i = 0; i < 20; i++) for (const l of L) if (l[i] && !seenU.has(l[i].src)) { seenU.add(l[i].src); out.push(l[i]); } return out;
-  }
-
   store.set('favs', store.get('favs', []).map(c => Object.assign(c, { n: plainName(c) || c.n, w: plain(c.w) })));
-  window.Data = { suggest, plain, plainName, images, koName, fromKana, fromRomaji, store, settings, randomChar, search, cast, everyone, one, album, romaji, get poolSize() { return pool.length; } };
+  window.Data = { web, suggest, plain, plainName, koName, fromKana, fromRomaji, store, settings, randomChar, search, cast, everyone, one, album, romaji, get poolSize() { return pool.length; } };
 })();

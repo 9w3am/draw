@@ -159,9 +159,9 @@
        살살 쓰는 사람도 꾹 쓰는 사람도 가는 선부터 굵은 선까지 다 나오게 */
     learn() {
       const raw = this.rawP || []; this.rawP = []; if (!this.auto || raw.length < 6) return; const q = raw.slice().sort((a, b) => a - b);
-      this.heard.push([q[q.length * .08 | 0], q[Math.min(q.length - 1, q.length * .95 | 0)]]); if (this.heard.length > 60) this.heard.shift(); if (this.heard.length < 8) return;
+      this.heard.push([q[q.length * .08 | 0], q[Math.min(q.length - 1, q.length * .95 | 0)]]); if (this.heard.length > 60) this.heard.shift(); if (this.heard.length < 3) return;
       const lo = this.heard.map(h => h[0]).sort((a, b) => a - b), hi = this.heard.map(h => h[1]).sort((a, b) => a - b), n = lo.length, L = clamp(lo[n * .15 | 0] * .7, 0, .18), H = clamp(hi[Math.min(n - 1, n * .88 | 0)] * 1.08, .3, 1);
-      this.range = [this.range[0] + (L - this.range[0]) * .2, this.range[1] + (H - this.range[1]) * .2]; this.emit('learn');
+      const g = this.heard.length < 12 ? .45 : .2; this.range = [this.range[0] + (L - this.range[0]) * g, this.range[1] + (H - this.range[1]) * g]; this.emit('learn');
     }
     fakePen(raw) {
       // 펜은 맞는데 필압을 못 넘겨주는 기기는 0, 0.5, 1 가운데 한 값만 계속 온다. 그럴 땐 속도로 흉내 낸다.
@@ -173,11 +173,13 @@
       if (e.altitudeAngle != null && (e.altitudeAngle || e.azimuthAngle)) return [clamp((90 - e.altitudeAngle * 180 / PI - 35) / 30), e.azimuthAngle || 0];
       const tx = Math.tan((e.tiltX || 0) * PI / 180), ty = Math.tan((e.tiltY || 0) * PI / 180); return [clamp((Math.atan(Math.hypot(tx, ty)) * 180 / PI - 35) / 30), Math.atan2(ty, tx)];
     }
+    /* 지금 무엇으로 긋고 있나: 펜 필압이 오는지, 마우스로 들어오는지 */
+    heardAs(e) { const k = e.pointerType === 'pen' ? (this.penReal ? 'real' : 'flat') : e.pointerType === 'touch' ? 'touch' : 'mouse'; this.as = k; this.asP = e.pressure; const g = this.inlog || (this.inlog = {}), q = g[e.pointerType] || (g[e.pointerType] = [0, 1, 0]); q[0]++; q[1] = Math.min(q[1], e.pressure); q[2] = Math.max(q[2], e.pressure); this.emit('as', k, e.pressure); }
     sample(e) {
       const l = this.lastE, now = e.timeStamp; let v = this.vel || 0;
       if (l && now > l.t) v = v * .75 + Math.hypot(e.clientX - l.x, e.clientY - l.y) / (now - l.t) * .25;
       this.vel = v; this.lastE = { x: e.clientX, y: e.clientY, t: now }; const byHand = this.mousePressure ? clamp(.92 - v * .22, .4, .92) : 1;
-      if (e.pointerType !== 'pen') return [byHand, 0, 0, v]; const fake = this.fakePen(e.pressure); this.emit('pressure', fake ? null : e.pressure); if (fake) return [byHand, 0, 0, v];
+      if (e.pointerType !== 'pen') { this.heardAs(e); return [byHand, 0, 0, v]; } const fake = this.fakePen(e.pressure); this.emit('pressure', fake ? null : e.pressure); this.heardAs(e); if (fake) return [byHand, 0, 0, v];
       (this.rawP = this.rawP || []).push(e.pressure); const [t, z] = this.tiltOf(e);
       return [this.curveAt(clamp((e.pressure - this.range[0]) / Math.max(.05, this.range[1] - this.range[0]))), t, z, v];
     }
@@ -274,7 +276,7 @@
       if (this.st) { const p = this.toPage(e.clientX, e.clientY); this.finish(e.type === 'pointercancel' ? null : p); }
     }
     finish(p) {
-      const s = this.st, l = this.layer; if (!s) return; this.disarm(); if (this.shape) { const fig = this.figA; this.shape = this.figA = null; if (fig && s.pts.length < 2) { this.st = null; this.dirty = true; return; } s.end(); } else s.end(p && p.x, p && p.y); this.st = null; this.pid = null; this.learn();
+      const s = this.st, l = this.layer; if (!s) return; this.disarm(); if (this.shape) { const fig = this.figA; this.shape = this.figA = null; if (fig && s.pts.length < 2) { this.st = null; this.dirty = true; return; } s.end(); } else s.end(p && p.x, p && p.y); this.st = null; this.pid = null; this.learn(); this.emit('inlog', this.inlog);
       const r = s.rect(); this.dirty = true; if (!r) return;
       if (s.br.mode === 'stamp') { const b = this.crop(l.c, r); stamp(l.c.getContext('2d'), s, { erase: s.erase }); this.noteStroke(s, r); this.pushPix(l, r, b); }
       else this.noteStroke(s, r), this.pushPix(l, r, this.crop(s.before, r));

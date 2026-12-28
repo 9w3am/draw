@@ -17,7 +17,7 @@ window.CAND = {
     ['c', '눕힌 연필', '넓고 종이 결이 많이 보여요. 명암용', { size: 34, op: 85, flow: 78, space: 6, min: 70, pFlow: true, fe: 1, tip: 'lead', hard: 60, round: 45, angle: 35, grain: 92, jit: 8, stab: 5 }],
     ['d', '샤프', '가늘고 연하고 일정해요', { size: 3, op: 82, flow: 88, hard: 75, space: 10, min: 80, pFlow: true, fe: .8, grain: 40, jit: 6, stab: 12 }],
     ['e', '색연필', '겹칠수록 진해지고 왁스 느낌이 나요', { size: 12, op: 78, flow: 88, space: 7, min: 65, pFlow: true, fe: 1, tip: 'lead', hard: 60, grain: 88, jit: 6, blend: 'multiply', stab: 8 }],
-    ['f', '목탄', '부스러지고 거칠어요', { size: 26, op: 94, flow: 90, space: 6, min: 55, pFlow: true, fe: .8, tip: 'lead', hard: 30, grain: 100, jit: 22, tilt: 50, stab: 4 }],
+    ['f', '목탄', '부스러지고 거칠어요', { size: 26, op: 94, flow: 90, space: 6, min: 30, pFlow: true, fe: .6, tip: 'lead', hard: 30, grain: 100, jit: 22, tilt: 50, stab: 4 }],
   ],
   색칠: [
     ['a', '셀 채색', '경계가 딱 떨어지는 애니 채색', { size: 40, space: 4, min: 60, stab: 12 }],
@@ -25,7 +25,7 @@ window.CAND = {
     ['c', '붓 자국', '붓털 자국이 남는 두꺼운 물감', { size: 40, flow: 97, hard: 90, space: 3, min: 50, pFlow: true, fe: .35, tip: 'hairs', dir: true, split: true, cj: 5, stab: 10 }],
     ['d', '수채', '가장자리가 울퉁불퉁하고 물이 고여요', { size: 62, op: 50, flow: 100, space: 24, min: 62, tip: 'blob', spin: true, sj: 14, jit: 8, edge: 96, blend: 'multiply', stab: 10 }],
     ['e', '마커', '겹치면 진해지는 알코올 마커', { size: 32, op: 52, space: 4, pSize: false, tip: 'flat', round: 55, angle: 60, blend: 'multiply', stab: 12 }],
-    ['g', '둥근 붓', '프로크리에이트 느낌. 세게는 꽉, 살살은 옅게', { size: 44, flow: 98, hard: 72, space: 4, min: 55, pFlow: true, fe: 1.5, stab: 8 }],
+    ['g', '둥근 붓', '프로크리에이트 느낌. 세게는 꽉, 살살은 옅게', { size: 44, flow: 98, hard: 72, space: 4, min: 24, pFlow: true, fe: 1.1, stab: 8 }],
     ['f', '부드러운 붓', '번지듯 부드러운 명암', { size: 80, flow: 55, hard: 0, space: 6, min: 70, pFlow: true, fe: 1, stab: 6 }],
   ],
   붓: [

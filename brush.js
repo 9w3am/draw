@@ -266,7 +266,7 @@
       g.globalAlpha = this.alpha(p, d) * (1 - b.tilt / 100 * .6 * t);
       if (b.tip === 'round' && b.hard >= 98 && !b.grain && !b.tone) { g.fillStyle = this.color; g.beginPath(); g.ellipse(x, y, s / 2, s / 2 * b.round / 100, b.angle * Math.PI / 180, 0, 6.2832); g.fill(); return; }
       // 힘이 빠질수록 붓털이 성기게 갈라진다
-      const kind = b.tip === 'hairs' ? 'hairs' + (b.split ? clamp(Math.floor((p + (r() - .5) * .16) * 5.2 - Math.min(v, 4) * .16), 0, 3) : 3) : b.tip, ti = tip(kind, Math.round(Math.min(100, b.hard + b.hp * p) / 5) * 5, resFor(s), this.tone()), rot = this.turn(t), sq = b.round / 100;
+      const kind = b.tip === 'hairs' ? 'hairs' + (b.split && s > 12 ? clamp(Math.floor((p + (r() - .5) * .16) * 5.2 - Math.min(v, 4) * .16), 0, 3) : 3) : b.tip, ti = tip(kind, Math.round(Math.min(100, b.hard + b.hp * p) / 5) * 5, resFor(s), this.tone()), rot = this.turn(t), sq = b.round / 100;
       if (!b.grain && !b.tone) { g.save(); g.translate(x, y); g.rotate(rot); g.scale(1, sq); g.drawImage(ti, -s / 2, -s / 2, s, s); g.restore(); return; }
       const n = Math.ceil(s) + 3, ox = Math.floor(x - n / 2), oy = Math.floor(y - n / 2);
       fit(dabC, n); dabX.globalCompositeOperation = 'source-over'; dabX.clearRect(0, 0, n, n);
