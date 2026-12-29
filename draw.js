@@ -29,22 +29,22 @@
     ui.undo = ib('arrow-u-up-left', '되돌리기 (컨트롤+Z)', () => S.undo()); ui.redo = ib('arrow-u-up-right', '다시 하기 (컨트롤+Y)', () => S.redo());
     ui.sym = drop([['none', '대칭 없음'], ['x', '좌우 대칭'], ['y', '위아래 대칭'], ['xy', '네 쪽 대칭'], ['r3', '3방향'], ['r5', '5방향'], ['r6', '6방향'], ['r8', '8방향'], ['r12', '12방향']], 'none', v => { S.sym = v; S.dirty = true; }, '대칭 자');
     const tx = (n, l, on, cls = '') => h('button.tx' + cls, { type: 'button', title: l, onclick: on }, icon(n), h('span', {}, l));
-    ui.top = h('header.bar', {}, tx('caret-left', '간단하게', () => setPro(false)), h('span.grp', {}, ui.undo, ui.redo, ib('trash', '다 지우기', () => { S.commitSel(); S.clearLayer(); })), h('span.grp.view', {}, ib('flip-horizontal', '좌우 뒤집어 보기', () => S.flip()), ib('arrow-counter-clockwise', '왼쪽으로 돌려 보기', () => S.rotate(-Math.PI / 12)), ib('arrow-clockwise', '오른쪽으로 돌려 보기', () => S.rotate(Math.PI / 12)), ib('corners-out', '화면에 맞추기 (0)', () => S.fit())),
+    ui.top = h('header.bar', {}, tx('caret-left', '간단하게', () => setPro(false), '.back'), h('span.grp', {}, ui.undo, ui.redo, ib('trash', '다 지우기', () => { S.commitSel(); S.clearLayer(); })), h('span.grp.view', {}, ib('flip-horizontal', '좌우 뒤집어 보기', () => S.flip()), ib('arrow-counter-clockwise', '왼쪽으로 돌려 보기', () => S.rotate(-Math.PI / 12)), ib('arrow-clockwise', '오른쪽으로 돌려 보기', () => S.rotate(Math.PI / 12)), ib('corners-out', '화면에 맞추기 (0)', () => S.fit())),
       ui.sym, tx('magic-wand', '효과', () => toggle('fx')), tx('magnifying-glass', '그림 검색', () => toggle('search')), h('span.sp'), h('span.clock', {}, ui.ask2 = h('span.ask2', {}, h('span.at'))), h('span.sp'),
       tx('layout', '화면 설정', e => menu(e.currentTarget)), ui.acts2 = h('span.acts'));
     ui.acts = h('span.acts', {}, h('button.btn', { type: 'button', onclick: () => skip() }, '넘기기'), h('button.btn.main', { type: 'button', onclick: () => send() }, '보내기'));
     /* 기본 화면: 종이 위에 떠 있는 것은 셋뿐. 참고 그림, 오른쪽 위 시간과 보내기, 아래 도구 줄 (그리고 왼쪽 아래 작은 메뉴) */
     ui.names = h('div.names', {}, ui.ask = h('h1'), ui.who = h('p')); ui.head = h('div.fl.shead', {}, h('span.clock', {}, ui.plus, ui.time)); ui.clock = ui.head.lastChild; ui.sbar = h('div.fl.sbar'); ui.way = h('div.fl.way', { hidden: true });
     ui.vbtn = ib('columns', '나란히 보기', () => setView()); ui.stop = h('div.fl.smenu', {}, ib('magnifying-glass', '그림 검색', () => toggle('search')), ui.vbtn, ib('images-square', '그린 그림', () => { location.hash = '#album'; }), ib('smiley', '캐릭터 찾기', () => { location.hash = '#find'; }), ib('sliders-horizontal', '설정', e => settingsPop(e.currentTarget)));
-    ui.mbtn = ib('list', '메뉴', e => mobileMenu(e.currentTarget)); ui.mbtn.classList.add('fl', 'mbtn');
+    ui.mbtn = ib('list', '메뉴', e => mobileMenu(e.currentTarget)); ui.head.prepend(h('span.hm', {}, ui.mbtn, ib('magnifying-glass', '그림 검색', () => toggle('search', true))));
     ui.tools = h('nav.tools', { 'aria-label': '도구' }, TOOLS.map(t => t ? h('button.tool', { type: 'button', title: `${t[0]} (${t[2]})`, onclick: () => { const was = group === t[0]; tool(t[0]); if (small()) sheet(was || !ui.sheet ? 'brush' : ui.sheet && null); } }, icon(t[1]), h('span', {}, t[0])) : h('i.sep')));
     ui.mob = h('nav.mob', {}, [['brush', '브러시', 'paint-brush'], ['color', '색', 'circle-half'], ['search', '검색', 'magnifying-glass'], ['fx', '효과', 'magic-wand']].map(([k, l, i]) => h('button.tool', { type: 'button', onclick: () => sheet(ui.sheet === k ? null : k) }, icon(i), h('span', {}, l))));
     ui.L = h('div.dock.l'); ui.R = h('div.dock.r'); ui.float = h('div.floats'); ui.work = h('div.work', {}, ui.tools, ui.L, h('div.paper', {}, ui.area, ui.selbar, ui.cover), ui.R, ui.float);
-    ui.draw = h('div.studio', {}, ui.stop, ui.top, ui.bar, ui.head, ui.work, ui.sbar, ui.way, ui.mbtn, ui.mob); root().append(ui.draw);
+    ui.draw = h('div.studio', {}, ui.stop, ui.top, ui.bar, ui.head, ui.work, ui.sbar, ui.way, ui.mob); root().append(ui.draw);
     S = new Studio(ui.area, disp); const p = store.get('pen', {}); ['curve', 'range', 'mousePressure', 'finger', 'quick', 'auto', 'heard', 'penSeen'].forEach(k => { if (p[k] != null) S[k] = p[k]; });
     S.on = { color: c => setColor(c), hist: () => { ui.undo.disabled = !S.hist.length; ui.redo.disabled = !S.redoS.length; }, msg: toast, panels: () => ui.draw.classList.toggle('nopanel'), view: () => cursor(), hover: e => cursor(e), pressure: v => { if (v != null && ui.live) ui.live.style.height = v * 100 + '%'; }, learn: () => savePen(), inlog: g => store.set('penlog', g), as: (k, p) => { if (ui.as && ui.as.isConnected) ui.as.say(k, p); }, draw: () => { ui.used = true; ui.draw.classList.add('inking'); if (timer && timer.wait) { timer.wait = false; timer.last = performance.now(); } }, sel: selbar, fxoff: () => fxPick(null) };
     panes(); cardDrag(); setView(view); setColor(store.get('color', '#000000')); tool('펜'); simpleBar(); keys(); applyUi();
-    for (const n of ['pointerup', 'pointercancel']) ui.area.addEventListener(n, () => ui.draw.classList.remove('inking')); ui.area.addEventListener('pointerup', () => { if (ui.used) { ui.used = false; recent(); } }); ui.area.addEventListener('pointerdown', () => { const a = document.activeElement; if (a && a !== document.body) a.blur(); if (small()) sheet(null); });
+    for (const n of ['pointerup', 'pointercancel']) ui.area.addEventListener(n, () => ui.draw.classList.remove('inking')); ui.area.addEventListener('pointerup', () => { if (ui.used) { ui.used = false; recent(); } }); ui.area.addEventListener('pointerdown', () => { if (sel) select(null); const a = document.activeElement; if (a && a !== document.body) a.blur(); if (small()) sheet(null); });
     new ResizeObserver(() => { if (!root().hidden) S.refill(); }).observe(ui.area); let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (!root().hidden) layout(); }, 120); });
   }
 
@@ -62,8 +62,8 @@
   function layout() {
     if (!ui || !ui.p) return; const was = pro; pro = want && !tiny(); if (was !== pro) setTimeout(simpleBar, 0); const m = small(); ui.draw.classList.toggle('small', m); ui.draw.classList.toggle('simple', !pro); (pro ? ui.ask2 : ui.head).append(ui.clock); (pro ? ui.acts2 : ui.head).append(ui.acts);
     if (pro) ui.names.remove(); ui.draw.dataset.view = view;
-    if (!pro) { ui.R.replaceChildren(); ui.p.search.style.cssText = ''; ui.float.replaceChildren(...(sopen ? [ui.p.search] : [])); ui.L.replaceChildren(ui.p.ref, ui.cg); ui.L.style.width = ''; ui.p.ref.style.cssText = ''; ui.p.ref.append(ui.names); card(); }
-    else if (m) { ui.L.replaceChildren(); ui.R.replaceChildren(ui.p.ref); ui.float.replaceChildren(ui.p.brush, ui.p.color, ui.p.search, ui.p.fx, ui.p.pen); for (const k in ui.p) ui.p[k].style.cssText = ''; sheet(null); }
+    if (!pro) { ui.R.replaceChildren(); ui.p.search.style.cssText = ''; if (ui.float.children.length !== 1 || ui.float.firstChild !== ui.p.search) ui.float.replaceChildren(ui.p.search); ui.p.search.classList.toggle('shut', !sopen); ui.draw.classList.toggle('finding', sopen); if (ui.L.firstChild !== ui.p.ref) ui.L.replaceChildren(ui.p.ref, ui.cg); ui.L.style.width = ''; ui.p.ref.style.cssText = ''; ui.p.ref.append(ui.names); card(); }
+    else if (ui.p.search.classList.remove('shut'), ui.draw.classList.remove('finding'), m) { ui.L.replaceChildren(); ui.R.replaceChildren(ui.p.ref); ui.float.replaceChildren(ui.p.brush, ui.p.color, ui.p.search, ui.p.fx, ui.p.pen); for (const k in ui.p) ui.p[k].style.cssText = ''; sheet(null); }
     else {
       for (const s of ['L', 'R']) { const kids = lay[s].map(k => { ui.p[k].style.cssText = `flex:${lay.h[k]} 1 0`; return ui.p[k]; }); if (kids.length) kids.push(widthGrip(s)); ui[s].replaceChildren(...kids); ui[s].style.width = kids.length ? lay[s === 'L' ? 'wl' : 'wr'] + 'px' : '0'; }
       ui.float.replaceChildren(...Object.keys(lay.F).map(k => { const f = lay.F[k], W = ui.work.clientWidth || innerWidth, H = ui.work.clientHeight || innerHeight - 60; if (!f.m) f.x = Math.max(0, W - (lay.R.length ? lay.wr : 0) - f.w - 14); ui.p[k].style.cssText = `left:${clamp(f.x, 0, Math.max(0, W - 120))}px;top:${clamp(f.y, 0, Math.max(0, H - 60))}px;width:${f.w}px;height:${Math.min(f.h, H)}px`; return ui.p[k]; }));
@@ -73,13 +73,41 @@
   let want = store.get('pro', false), pro = want;
   function setPro(v) { if (v && tiny()) return toast('화면을 세우거나 넓은 화면에서 쓸 수 있어요', 2600); want = pro = v; store.set('pro', v); fxPick(null); if (!v) { S.sym = 'none'; ui.sym.value = 'none'; S.view.f = 1; tool('펜'); } layout(); simpleBar(); }
   /* 크게(종이가 화면 전체) 또는 나란히(반반) */
-  let view = store.get('view', 'big'), cd = store.get('card', { x: 24, y: 24, w: 232 });
+  let view = store.get('view', 'big'), cd = store.get('card2', {}); const phone = () => matchMedia('(max-width:940px) and (orientation:portrait)').matches;
   function setView(v = view === 'big' ? 'half' : 'big') { view = v; store.set('view', v); ui.vbtn.replaceChildren(icon(v === 'big' ? 'columns' : 'frame-corners')); const t = v === 'big' ? '나란히 보기' : '크게 보기'; ui.vbtn.dataset.tip = t; ui.vbtn.setAttribute('aria-label', t); layout(); }
-  function card() { if (!ui || !ui.p) return; const e = ui.L, W = innerWidth, H = innerHeight, one = items.length < 2, ar = one ? (items[0] ? items[0].ar : 1) : clamp(2 * items.reduce((s, i) => s + i.ar, 0) / items.length / Math.ceil(items.length / 2), .5, 1.6), room = W < 600 && H > W ? W - 262 : W * .6, w = Math.max(96, Math.min(cd.w, room, 560, H * (H < 521 ? .42 : .6) * ar)); e.style.setProperty('--cw', w + 'px'); e.style.setProperty('--ar', ar); e.style.setProperty('--cx', clamp(cd.x, 8, Math.max(8, W - w - 8)) + 'px'); e.style.setProperty('--cy', clamp(cd.y, 8, Math.max(8, H - 160)) + 'px'); }
-  function cardDrag() {
-    const mv = (el, f) => el.addEventListener('pointerdown', e => { if (pro || view !== 'big' || e.button) return; e.preventDefault(); e.stopPropagation(); try { el.setPointerCapture(e.pointerId); } catch (_) { } const s = { ...cd, w: ui.L.offsetWidth, x: ui.L.offsetLeft, y: ui.L.offsetTop }, m = q => { f(s, q.clientX - e.clientX, q.clientY - e.clientY); card(); }; el.addEventListener('pointermove', m); const end = () => { el.removeEventListener('pointermove', m); store.set('card', cd); tile(); }; el.addEventListener('pointerup', end, { once: true }); el.addEventListener('pointercancel', end, { once: true }); });
-    mv(ui.names, (s, dx, dy) => { cd = { ...s, x: s.x + dx, y: s.y + dy }; }); const g = h('i.cg', { title: '크기 바꾸기' }); ui.L.append(g); ui.cg = g; mv(g, (s, dx) => { cd = { ...s, w: Math.max(110, s.w + dx) }; });
+  function card() {
+    if (!ui || !ui.p) return; const e = ui.L, W = innerWidth, H = innerHeight, P = phone(), one = items.length < 2, ar = one ? (items[0] ? items[0].ar : 1) : clamp(2 * items.reduce((s, i) => s + i.ar, 0) / items.length / Math.ceil(items.length / 2), .5, 1.6);
+    const top = P ? 76 : H < 521 ? 12 : 24, base = Math.min(W < 600 && P ? W * (one ? .4 : .55) : 232, W * .6, H * (H < 521 ? .5 : .6) * ar), w = clamp(cd.w || base, 90, Math.max(90, Math.min(W - 16, (H - top - 130) * ar)));
+    const x = clamp(cd.x == null ? (P ? 12 : 24) : cd.x * W, 8 - w * .6, W - w * .4), y = clamp(cd.y == null ? top : cd.y * H, P ? 68 : 8, Math.max(68, H - 150));
+    e.style.setProperty('--cw', w + 'px'); e.style.setProperty('--ar', ar); e.style.setProperty('--cx', x + 'px'); e.style.setProperty('--cy', y + 'px'); e.classList.toggle('rt', x + w / 2 > W / 2); ui.at = { x, y, w };
+    /* 검색 창은 카드가 없는 쪽에 열린다 */
+    const q = ui.p.search.style; q.left = q.right = q.maxWidth = ''; if (sopen && !P && cardMode()) { const rt = x + w / 2 > W / 2; if (rt) { q.left = '24px'; q.right = 'auto'; } q.maxWidth = Math.min(W - 32, Math.max(H < 521 ? 360 : 420, (rt ? x : W - x - w) - 48)) + 'px'; }
   }
+  /* 카드: 어디를 잡아도 옮겨지고, 두 손가락이나 휠이나 모서리로 크기를 바꾼다 */
+  const cardMode = () => !pro && view === 'big';
+  function moveCard(x, y, w) { cd = { x: x / innerWidth, y: y / innerHeight, w: w || cd.w }; card(); }
+  function sizeCard(w, fx = 0, fy = 0) { const a = ui.at; cd = Object.assign({}, cd, { w }); card(); const k = ui.at.w - a.w; if (k && (fx || fy)) moveCard(a.x - k * fx, a.y - k / (parseFloat(ui.L.style.getPropertyValue('--ar')) || 1) * fy, cd.w); }
+  const keepCard = () => { cd = Object.assign({}, cd, { x: ui.at.x / innerWidth, y: ui.at.y / innerHeight }); store.set('card2', cd); card(); tile(); };
+  function cardDrag() {
+    const pts = new Map(); let s = null, moved = false, hit = null; const g = ui.cg = h('i.cg', { title: '크기 바꾸기' }); ui.L.append(g);
+    const start = () => { const q = [...pts.values()]; s = Object.assign({ q: q.map(p => p.slice()), d: q.length > 1 ? Math.hypot(q[0][0] - q[1][0], q[0][1] - q[1][1]) : 0 }, ui.at); };
+    ui.L.addEventListener('pointerdown', e => {
+      if (!cardMode() || e.button || pts.size > 1 || e.target.closest('.rbar') || S.tool === 'pick' || e.altKey) return; e.preventDefault(); e.stopPropagation(); try { ui.L.setPointerCapture(e.pointerId); } catch (_) { }
+      if (!pts.size) { moved = false; hit = e.target; } pts.set(e.pointerId, [e.clientX, e.clientY]); start();
+    }, true);
+    ui.L.addEventListener('pointermove', e => {
+      if (!pts.has(e.pointerId) || !s) return; pts.set(e.pointerId, [e.clientX, e.clientY]); const q = [...pts.values()], dx = q[0][0] - s.q[0][0], dy = q[0][1] - s.q[0][1]; if (!moved && Math.hypot(dx, dy) < 6 && q.length < 2) return; moved = true; ui.L.classList.add('held');
+      if (q.length > 1) { const d = Math.hypot(q[0][0] - q[1][0], q[0][1] - q[1][1]), mx = (q[0][0] + q[1][0]) / 2, my = (q[0][1] + q[1][1]) / 2, m0 = [(s.q[0][0] + s.q[1][0]) / 2, (s.q[0][1] + s.q[1][1]) / 2]; cd = Object.assign({}, cd, { w: s.w * d / Math.max(20, s.d) }); card(); const k = ui.at.w / s.w; cd.w = ui.at.w; moveCard(mx - (m0[0] - s.x) * k, my - (m0[1] - s.y) * k, cd.w); }
+      else if (hit === g) { cd = Object.assign({}, cd, { w: Math.max(90, s.w + dx) }); card(); cd.w = ui.at.w; }
+      else moveCard(s.x + dx, s.y + dy);
+      fitCard();
+    });
+    const end = e => { if (!pts.delete(e.pointerId)) return; if (pts.size) return start(); ui.L.classList.remove('held'); s = null; if (moved) return keepCard(); if (e.type !== 'pointerup') return; const it = items.find(i => hit && i.el.contains(hit)); select(it && it !== sel ? it : null); };
+    for (const n of ['pointerup', 'pointercancel']) ui.L.addEventListener(n, end);
+    let wt; ui.L.addEventListener('wheel', e => { if (!cardMode()) return; e.preventDefault(); e.stopPropagation(); const r = ui.L.getBoundingClientRect(); sizeCard(clamp(ui.at.w * Math.exp(-e.deltaY * .0012), 90, innerWidth), (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); cd.w = ui.at.w; fitCard(); clearTimeout(wt); wt = setTimeout(keepCard, 200); }, { passive: false, capture: true });
+  }
+  /* 크기가 바뀌는 동안 안의 그림도 바로 따라온다 */
+  const fitCard = () => { if (items.length) tile(true); };
   /* 필압이 들어오는지 바로 보여 주는 칸. 여기에 그어 보면 된다 */
   function penCheck() {
     const bar = h('i'), t = h('p'), box = h('div.pcheck', {}, h('div.ptry', {}, h('span', {}, '살살부터 세게까지 그어 보세요'), bar), t); let real = S.penReal;
@@ -90,11 +118,14 @@
     const pad = box.firstChild, log = e => { if (!e.buttons) return; for (const c of (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e])) { kinds[c.pointerType] = (kinds[c.pointerType] || 0) + 1; if (c.pointerType === 'pen' && c.pressure > 0) raw.push(c.pressure); } if (raw.length > 4000) raw.splice(0, 2000); };
     for (const n of ['pointerdown', 'pointermove']) pad.addEventListener(n, e => { log(e); see(e); }); pad.addEventListener('pointerup', done); if (S.as) box.say(S.as, S.asP); ui.as = box; return box;
   }
-  const settingsPop = a => popup(a, h('div', {}, cb.options(), penCheck(), h('div.links', {}, h('button.link', { type: 'button', onclick: () => { shut(); setPro(true); } }, '도구 더 보기'), h('button.link', { type: 'button', onclick: () => { shut(); help(); } }, '단축키'), h('a.link', { href: '견본.html' }, '펜 고르기')))), shut = () => { const m = document.querySelector('.menu'); if (m) m.remove(); };
-  function mobileMenu(a) { let p; const it = (i, t, f) => h('button.mi', { type: 'button', onclick: () => { p.close(); f(); } }, icon(i), t); p = Kit.pop(a, h('div.mlist', {}, it('magnifying-glass', '그림 검색', () => toggle('search', true)), it('plus', '내 그림 넣기', () => ui.file.click()), it(view === 'big' ? 'columns' : 'frame-corners', view === 'big' ? '나란히 보기' : '크게 보기', () => setView()), it('download-simple', '저장', saveNow), it('arrow-u-up-right', '다시 하기', () => S.redo()), it('trash', '다 지우기', () => { S.commitSel(); S.clearLayer(); }), it('images-square', '그린 그림', () => { location.hash = '#album'; }), it('smiley', '캐릭터 찾기', () => { location.hash = '#find'; }), it('sliders-horizontal', '설정', () => settingsPop(a)))); }
+  const settingsPop = a => popup(a, h('div', {}, cb.options(), penCheck(), h('div.links', {}, h('button.link', { type: 'button', onclick: () => { shut(); setPro(true); } }, '도구 더 보기'), h('button.link.keyhelp', { type: 'button', onclick: () => { shut(); help(); } }, '단축키'), h('a.link', { href: '견본.html' }, '펜 고르기')))), shut = () => { const m = document.querySelector('.menu'); if (m) m.remove(); };
+  function mobileMenu(a) { let p; const it = (i, t, f) => h('button.mi', { type: 'button', onclick: () => { p.close(); f(); } }, icon(i), t); p = Kit.pop(a, h('div.mlist', {}, it('plus', '내 그림 넣기', () => ui.file.click()), it(view === 'big' ? 'columns' : 'frame-corners', view === 'big' ? '나란히 보기' : '크게 보기', () => setView()), it('download-simple', '저장', saveNow), it('arrow-u-up-right', '다시 하기', () => S.redo()), it('trash', '다 지우기', () => { S.commitSel(); S.clearLayer(); }), it('images-square', '그린 그림', () => { location.hash = '#album'; }), it('smiley', '캐릭터 찾기', () => { location.hash = '#find'; }), it('sliders-horizontal', '설정', () => settingsPop(a)))); }
+  /* 휴대 전화의 뒤로 가기는 열린 창부터 닫는다 */
+  const layer = () => { if (document.documentElement.classList.contains('touch') && !(history.state && history.state.layer)) history.pushState({ layer: 1 }, ''); };
+  addEventListener('popstate', () => { if (root().hidden) return; const d = [...document.querySelectorAll('dialog[open]')].pop(); if (d) { d.close(); if (sopen) layer(); } else if (sopen) toggle('search', false); });
   let sopen = false;
   function toggle(k, on = !where(k)) {
-    if (!pro) { if (k === 'search') { sopen = arguments.length > 1 ? on : !sopen; layout(); if (sopen) finder.open(); } return; }
+    if (!pro) { if (k === 'search') { sopen = arguments.length > 1 ? on : !sopen; layout(); if (sopen) { select(null); finder.open(); layer(); } } return; }
     if (small()) return sheet(ui.sheet === k ? null : k); if (!!where(k) === !!on) return; const old = where(k); if (!on) lay.last = Object.assign({}, lay.last, { [k]: old === 'F' ? lay.F[k] : old });
     remove(k); if (!on) lay.off.push(k); else { const W = ui.work.clientWidth, l = (lay.last || {})[k]; if (l === 'L' || l === 'R') lay[l].push(k); else lay.F[k] = l || (k === 'search' ? { x: W - lay.wr - 470, y: 12, w: 456, h: Math.min(620, ui.work.clientHeight - 24) } : { x: W - lay.wr - 290, y: 12, w: 276, h: Math.min(520, ui.work.clientHeight - 24) }); }
     if (k === 'fx' && !on) fxPick(null); saveLay(); layout(); if (k === 'search' && on) finder.open();
@@ -165,7 +196,7 @@
   /* 기본 화면 아래쪽 도구 줄 */
   const EASY = [['펜', 'gpen', 'pen-nib'], ['연필', 'pencil4b', 'pencil-simple'], ['색칠', 'cel', 'paint-brush-broad'], ['붓', null, 'paint-brush', 1], ['지우개', 'er1', 'eraser'], ['채우기', null, 'paint-bucket']]; let easy = '펜';
   const E2G = { 펜: '펜', 연필: '연필', 물감: '색칠', 지우개: '지우개', 채우기: '채우기' };
-  const pickE = n => { easy = n; const E = EASY.find(x => x[0] === n), id = picks()[n] ? `pick-${n}-${picks()[n]}` : E[1]; if (id) { const last = n === '지우개' && store.get('last', {})['지우개'], b = brushes.find(x => x.id === (last || id)) || brushes.find(x => x.id === E[1]); tool(b.group); choose(b.id);  } else tool('채우기'); simpleBar(); };
+  const pickE = n => { if (sel) select(null); easy = n; const E = EASY.find(x => x[0] === n), id = picks()[n] ? `pick-${n}-${picks()[n]}` : E[1]; if (id) { const last = n === '지우개' && store.get('last', {})['지우개'], b = brushes.find(x => x.id === (last || id)) || brushes.find(x => x.id === E[1]); tool(b.group); choose(b.id);  } else tool('채우기'); simpleBar(); };
   /* 단축키로 도구 바꾸기: 기본 화면에 없는 도구도 쓸 수 있고, 이름을 잠깐 보여 준다 */
   function hot(g) { if (pro) return tool(g); if (E2G[g]) return pickE(E2G[g]); tool(g); easy = null; simpleBar(); toast(g); }
   function simpleBar() {
@@ -207,7 +238,7 @@
   const refTools = () => h('span.rt', {}, ib('upload-simple', '내 그림 넣기', () => ui.file.click()), ib('clipboard-text', '복사한 그림 붙여 넣기', () => pasteClip()), ib('grid-four', '격자', e => { S.grid = !S.grid; ui.p.ref.classList.toggle('grid', S.grid); S.dirty = true; e.currentTarget.setAttribute('aria-pressed', S.grid); }), ib('corners-out', '가지런히 놓기', () => tile()));
   function refPane() {
     ui.canvas = h('div.rc'); ui.rbar = h('div.rbar', { hidden: true }); ui.file = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true, onchange: () => { [...ui.file.files].forEach(f => addRef(URL.createObjectURL(f))); ui.file.value = ''; } }); ui.board = h('div.board', {}, ui.canvas); const B = ui.board, pts = new Map(); let mode = null, d0 = 0;
-    const app = () => { ui.canvas.style.transform = `translate(${bv.x}px,${bv.y}px) scale(${bv.s})`; }; ui.bapp = app;
+    const app = () => { const W = B.offsetWidth, H = B.offsetHeight; if (W) { bv.x = clamp(bv.x, W / 2 - W * bv.s, W / 2); bv.y = clamp(bv.y, H / 2 - H * bv.s, H / 2); } ui.canvas.style.transform = `translate(${bv.x}px,${bv.y}px) scale(${bv.s})`; }; ui.bapp = app;
     B.addEventListener('wheel', e => { e.preventDefault(); const r = B.getBoundingClientRect(), z = r.width / B.offsetWidth, k = clamp(bv.s * Math.exp(-e.deltaY * .0014), .3, 10) / bv.s, x = (e.clientX - r.left) / z, y = (e.clientY - r.top) / z; bv.x = x - (x - bv.x) * k; bv.y = y - (y - bv.y) * k; bv.s *= k; app(); }, { passive: false });
     B.addEventListener('pointerdown', e => {
       const el = e.target.closest('.rit'), it = items.find(i => i.el === el); if (S.tool === 'pick' || e.altKey) { if (it) refPick(it, e); return; }
@@ -225,19 +256,19 @@
   const put = i => { i.el.style.cssText = `left:${i.x}px;top:${i.y}px;width:${i.w}px;aspect-ratio:${i.ar}`; };
   function select(i) {
     sel = i; items.forEach(x => x.el.classList.toggle('on', x === i && items.length > 1)); ui.rbar.hidden = !i; if (!i) return; const b = (l, f, on) => h('button.btn.sm', { type: 'button', 'aria-pressed': !!on, onclick: () => { f(); select(items.includes(i) ? i : null); } }, l);
-    ui.rbar.replaceChildren(b('뒤집기', () => i.el.classList.toggle('flip'), i.el.classList.contains('flip')), b('흑백', () => i.el.classList.toggle('gray'), i.el.classList.contains('gray')), b('종이 밑에 깔기', () => { S.under = S.under === i.im ? null : i.im; S.dirty = true; }, S.under === i.im), !i.main && b('계속 두기', () => { i.pin = !i.pin; }, i.pin), !i.main && b('빼기', () => drop1(i)));
+    ui.rbar.replaceChildren(...[b('뒤집기', () => i.el.classList.toggle('flip'), i.el.classList.contains('flip')), b('흑백', () => i.el.classList.toggle('gray'), i.el.classList.contains('gray')), b('종이 밑에 깔기', () => { S.under = S.under === i.im ? null : i.im; S.dirty = true; }, S.under === i.im), !i.main && b('계속 두기', () => { i.pin = !i.pin; }, i.pin), !i.main && b('빼기', () => drop1(i))].filter(Boolean));
   }
-  function tile() {
-    ui.boardN = items.length; const n = items.length; card(); const W = ui.board.offsetWidth, H = ui.board.offsetHeight; if (!n || !W) return; let best = null; const g = !pro && view === 'big' && n === 1 ? 0 : 8;
+  function tile(live) {
+    ui.boardN = items.length; const n = items.length; if (live !== true) card(); const W = ui.board.offsetWidth, H = ui.board.offsetHeight; if (!n || !W) return; let best = null; const g = !pro && view === 'big' && n === 1 ? 0 : 8;
     for (let c = 1; c <= n; c++) { const rows = Math.ceil(n / c), cw = (W - g * (c + 1)) / c, ch = (H - g * (rows + 1)) / rows, a = items.reduce((s, i) => { const w = Math.min(cw, ch * i.ar); return s + w * w / i.ar; }, 0); if (cw > 20 && ch > 20 && (!best || a > best.a)) best = { a, c, cw, ch }; } if (!best) return;
     items.forEach((i, k) => { i.w = Math.min(best.cw, best.ch * i.ar); const r0 = (k / best.c | 0) * best.c, row = items.slice(r0, r0 + best.c), ws = row.map(q => Math.min(best.cw, best.ch * q.ar)), tot = ws.reduce((a, b) => a + b, 0) + g * (row.length - 1); i.x = (W - tot) / 2 + ws.slice(0, k - r0).reduce((a, b) => a + b + g, 0); i.y = g + (k / best.c | 0) * (best.ch + g) + (best.ch - i.w / i.ar) / 2; put(i); }); bv = { x: 0, y: 0, s: 1 }; ui.bapp();
   }
   async function addRef(src, o = {}) {
-    let im; try { im = await loadImg(src); } catch (e) { if (o.main) throw e; if (!o.hush) toast('이 그림은 가져오지 못했어요. 그림을 복사해서 붙여 넣어 보세요.', 3500); return; }
-    if (o.ok && !o.ok()) return; im.draggable = false; im.alt = o.alt || '참고 그림'; const it = { im, main: o.main, ar: im.naturalWidth / im.naturalHeight, x: 0, y: 0, w: 100 }; it.el = h('div.rit', {}, im, h('i.gridl'), h('i.rz')); if (o.main) items.unshift(it); else items.push(it); ui.canvas.append(it.el); tile(); if (!o.main) { if (!small() && !where('ref')) toggle('ref', true); if (!o.quiet) toast('참고 그림에 넣었어요'); if (finder) finder.refresh(); } return it;
+    let im = o.im; if (im) im.noCors = true; else try { im = await loadImg(src); } catch (e) { if (o.main) throw e; if (!o.hush) toast('이 그림은 가져오지 못했어요. 그림을 복사해서 붙여 넣어 보세요.', 3500); return; }
+    if (o.ok && !o.ok()) return; im.draggable = false; im.alt = o.alt || '참고 그림'; const it = { im, main: o.main, ar: im.naturalWidth / im.naturalHeight, x: 0, y: 0, w: 100 }; it.el = h('div.rit', {}, im, h('i.gridl'), h('i.rz')); if (o.main) items.unshift(it); else items.push(it); ui.canvas.append(it.el); tile(); if (!o.main) { if (!small() && !where('ref')) toggle('ref', true); if (!o.quiet) toast('참고 그림에 넣었어요'); if (finder) finder.refresh(); } if (o.im) loadImg(src).then(n => { if (n.noCors || !items.includes(it)) return; n.draggable = false; n.alt = im.alt; im.replaceWith(n); if (S.under === im) { S.under = n; S.dirty = true; } it.im = n; }, () => { }); return it;
   }
   function refPick(it, e) { if (it.im.noCors) return toast('이 그림에서는 색을 가져올 수 없어요. 복사해서 붙여 넣으면 돼요.', 3000); const r = it.im.getBoundingClientRect(); let u = (e.clientX - r.left) / r.width; const v = (e.clientY - r.top) / r.height; if (it.el.classList.contains('flip')) u = 1 - u; const c = mk(1, 1), g = c.getContext('2d'); g.drawImage(it.im, clamp(u, 0, .999) * it.im.naturalWidth, clamp(v, 0, .999) * it.im.naturalHeight, 1, 1, 0, 0, 1, 1); setColor('#' + [...g.getImageData(0, 0, 1, 1).data].slice(0, 3).map(x => x.toString(16).padStart(2, '0')).join('')); }
-  async function pasteClip() { if (window.NATIVE) { const r = await NATIVE({ t: 'paste' }); if (r.data) return addRef(`data:${r.type};base64,${r.data}`); const u = (r.text || '').trim(); if (/^https?:\/\/\S+$/.test(u)) return first([orig(u), u].filter(Boolean)); return toast('복사한 그림이 없어요'); } try { for (const i of await navigator.clipboard.read()) { const t = i.types.find(x => x.startsWith('image/')); if (t) return addRef(URL.createObjectURL(await i.getType(t))); if (i.types.includes('text/plain')) { const u = (await (await i.getType('text/plain')).text()).trim(); if (/^https?:\/\/\S+$/.test(u)) return first([orig(u), u].filter(Boolean)); } } toast('복사한 그림이 없어요'); } catch (_) { toast('컨트롤+V를 눌러서 붙여 넣어 주세요', 2600); } }
+  async function pasteClip() { if (window.NATIVE) { const r = await NATIVE({ t: 'paste' }); if (r.data) return addRef(`data:${r.type};base64,${r.data}`); const u = (r.text || '').trim(); if (/^https?:\/\/\S+$/.test(u)) return first([orig(u), u].filter(Boolean)); return toast('복사한 그림이 없어요'); } try { for (const i of await navigator.clipboard.read()) { const t = i.types.find(x => x.startsWith('image/')); if (t) return addRef(URL.createObjectURL(await i.getType(t))); if (i.types.includes('text/plain')) { const u = (await (await i.getType('text/plain')).text()).trim(); if (/^https?:\/\/\S+$/.test(u)) return first([orig(u), u].filter(Boolean)); } } toast('복사한 그림이 없어요'); } catch (_) { toast(document.documentElement.classList.contains('touch') ? '붙여 넣기가 막혀 있어요. 그림을 저장한 다음 메뉴에서 ‘내 그림 넣기’를 눌러 주세요.' : '컨트롤+V를 눌러서 붙여 넣어 주세요', 3200); } }
   /* 다른 창에서 끌어온 것: 원본 주소가 들어 있으면 꺼내고, 없으면 미리보기 그림을 쓴다 */
   async function dropped(dt) {
     const f = [...dt.files].filter(x => x.type.startsWith('image/')), html = dt.getData('text/html') || '', m = html.match(/<img[^>]+src=["']([^"']+)/i), a = html.match(/href=["']([^"']*imgurl=[^"']+)/i), un = t => t.replace(/&amp;/g, '&'), uri = (dt.getData('text/uri-list') || dt.getData('text/plain') || '').split('\n')[0].trim();
@@ -252,7 +283,7 @@
   /* ================= 그림 검색 ================= */
   let finder; const itemOf = src => items.find(i => i.src === src);
   function drop1(i) { items = items.filter(x => x !== i); if (S.under === i.im) { S.under = null; S.dirty = true; } i.el.remove(); if (sel === i) select(null); tile(); if (finder) finder.refresh(); }
-  function searchPane() { finder = window.Search({ store, icon, seg, toast, has: s => !!itemOf(s), count: () => items.filter(i => !i.main).length, add: async (s, key) => { const i = await addRef(s, { quiet: true }); if (i) i.src = key || s; return !!i; }, drop: s => { const i = itemOf(s); if (i) drop1(i); }, close: () => toggle('search', false), paste: pasteClip, current: () => req && req.c }); return finder.el; }
+  function searchPane() { finder = window.Search({ store, icon, seg, toast, has: s => !!itemOf(s), count: () => items.filter(i => !i.main).length, add: async (s, key, im) => { const i = await addRef(s, { quiet: true, im }); if (i) i.src = key || s; return !!i; }, drop: s => { const i = itemOf(s); if (i) drop1(i); }, close: () => toggle('search', false), layer, phone, paste: pasteClip, current: () => req && req.c }); return finder.el; }
 
   /* ================= 효과 ================= */
   let fxT; const fxPick = f => { if (!ui.fxl) return; S.fx = null; S.dirty = true; ui.fxo.replaceChildren(); ui.fxl.hidden = false; if (!f) return; S.commitSel(); const src = mk(S.W, S.H); S.flatten(src.getContext('2d'), false); const o = FX.defaults(f), run = () => { clearTimeout(fxT); fxT = setTimeout(() => { S.fx = f.run(src, o); S.dirty = true; }, 15); }; run(); ui.fxl.hidden = true;
